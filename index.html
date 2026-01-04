@@ -1,0 +1,1312 @@
+<!doctype html>
+<html class="no-js" lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>500x Exchange</title>
+    <meta name="description" content="500x Exchange">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="shortcut icon" type="image/x-icon" href="/assets/img/favicon.png">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Place favicon.ico in the root directory -->
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+    <style>
+        :root {
+            /* THEME */
+            --gold: #fcd535;
+            --gold-2: #f7c419;
+            --ink-1: #0b1020;
+            /* panel bg */
+            --ink-2: #141b2d;
+            /* input bg */
+            --ink-3: #1b243a;
+            /* user bubble */
+            --text: #eaeefb;
+            --muted: #aab3d1;
+            --border: rgba(255, 255, 255, .12);
+            --shadow: 0 16px 50px rgba(252, 213, 53, .20), 0 8px 24px rgba(0, 0, 0, .45);
+            --radius: 16px;
+        }
+
+        /* Host (left-bottom) */
+        #cb-host {
+            position: fixed;
+            left: 20px;
+            bottom: 20px;
+            z-index: 2147483647;
+            font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            color: var(--text);
+        }
+
+        /* Floating launcher */
+        .cb-launcher {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: radial-gradient(60% 60% at 35% 30%, #fff8cc 0%, var(--gold) 45%, var(--gold-2) 100%);
+            box-shadow: var(--shadow);
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            position: relative;
+            animation: bob 1.8s ease-in-out infinite;
+        }
+
+        .cb-launcher:after {
+            content: "";
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, rgba(252, 213, 53, .55), transparent 40%, rgba(252, 213, 53, .35));
+            filter: blur(6px);
+            opacity: .8;
+            pointer-events: none;
+        }
+
+        .cb-icon {
+            width: 28px;
+            height: 28px;
+            display: block;
+        }
+
+        @keyframes bob {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-7px)
+            }
+        }
+
+        /* Panel */
+        .cb-panel {
+            position: absolute;
+            left: 0;
+            bottom: 76px;
+            width: min(380px, calc(100vw - 40px));
+            background: linear-gradient(180deg, var(--ink-1), #0a1022);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transform-origin: left bottom;
+            transform: scale(.92) translateY(12px);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform .22s ease, opacity .22s ease;
+        }
+
+        .cb-panel.open {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Header */
+        .cb-header {
+            background:
+                linear-gradient(135deg, rgba(252, 213, 53, .12), rgba(252, 213, 53, .02)),
+                linear-gradient(180deg, #11192b, #0c1326);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cb-glow-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--gold);
+            box-shadow: 0 0 0 6px rgba(252, 213, 53, .15), 0 0 18px rgba(252, 213, 53, .7);
+        }
+
+        .cb-hgroup {
+            line-height: 1.15
+        }
+
+        .cb-title {
+            font-weight: 800;
+            letter-spacing: .2px
+        }
+
+        .cb-sub {
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .cb-close {
+            margin-left: auto;
+            border: 0;
+            background: transparent;
+            color: var(--text);
+            font-size: 18px;
+            padding: 6px 8px;
+            border-radius: 10px;
+            cursor: pointer
+        }
+
+        .cb-close:hover {
+            background: rgba(252, 213, 53, .12);
+        }
+
+        /* Body / tabs */
+        .cb-body {
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            max-height: 70vh;
+            min-height: 420px;
+        }
+
+        .cb-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cb-tab {
+            padding: 10px;
+            text-align: center;
+            color: var(--muted);
+            cursor: pointer;
+            user-select: none;
+            font-weight: 600;
+        }
+
+        .cb-tab.active {
+            color: #0d1117;
+            background: var(--gold);
+            box-shadow: inset 0 -2px 0 #0d1117;
+        }
+
+        .cb-views {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cb-view {
+            display: none;
+            height: 100%;
+            overflow: auto;
+            padding: 12px;
+        }
+
+        .cb-view.active {
+            display: block;
+        }
+
+        /* Chat */
+        .cb-chat {
+            display: grid;
+            grid-template-rows: 1fr auto;
+            height: 100%
+        }
+
+        .cb-messages {
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 3px;
+        }
+
+        .cb-bubble {
+            max-width: 80%;
+            padding: 10px 12px;
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.45;
+            border: 1px solid var(--border);
+        }
+
+        .cb-bubble.bot {
+            background: linear-gradient(180deg, rgba(252, 213, 53, .14), rgba(252, 213, 53, .06));
+            border-color: rgba(252, 213, 53, .35);
+        }
+
+        .cb-bubble.user {
+            margin-left: auto;
+            background: var(--ink-3);
+        }
+
+        .cb-input {
+            display: flex;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+        }
+
+        .cb-input input {
+            flex: 1;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: var(--ink-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            outline: none;
+        }
+
+        .cb-btn {
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 800
+        }
+
+        .cb-btn.primary {
+            background: radial-gradient(60% 60% at 35% 30%, #fff8cc 0%, var(--gold) 50%, var(--gold-2) 100%);
+            color: #0d1117;
+        }
+
+        .cb-btn.secondary {
+            background: #222c47;
+            color: #dfe6ff;
+        }
+
+        .cb-btn.danger {
+            background: #e14b4b;
+            color: #fff;
+        }
+
+        /* Voice */
+        .cb-voice {
+            display: grid;
+            align-content: center;
+            justify-items: center;
+            gap: 12px;
+            text-align: center;
+            height: 100%
+        }
+
+        .mic {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            background: radial-gradient(closest-side, rgba(252, 213, 53, .35), rgba(252, 213, 53, .12));
+            display: grid;
+            place-items: center;
+            font-size: 34px;
+            border: 2px solid rgba(252, 213, 53, .6);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.06)
+            }
+        }
+
+        .small {
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .log {
+            width: 100%;
+            max-height: 180px;
+            overflow: auto;
+            background: var(--ink-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            text-align: left;
+            padding: 10px;
+            font-size: 12px;
+        }
+
+        /* Call */
+        .cb-call {
+            display: grid;
+            align-content: center;
+            justify-items: center;
+            gap: 12px;
+            height: 100%;
+            text-align: center;
+        }
+
+        .pill {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* Scrollbars */
+        .cb-view::-webkit-scrollbar,
+        .cb-messages::-webkit-scrollbar,
+        .log::-webkit-scrollbar {
+            width: 8px
+        }
+
+        .cb-view::-webkit-scrollbar-thumb,
+        .cb-messages::-webkit-scrollbar-thumb,
+        .log::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, .18);
+            border-radius: 20px
+        }
+
+        @media (max-width:420px) {
+            .cb-panel {
+                width: calc(100vw - 40px)
+            }
+        }
+    </style>
+
+    <!-- CSS here -->
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/animate.min.css">
+    <link rel="stylesheet" href="assets/css/fontawesome-all.min.css">
+    <link rel="stylesheet" href="assets/css/swiper-bundle.min.css">
+    <link rel="stylesheet" href="assets/css/default-icons.css">
+    <link rel="stylesheet" href="assets/css/default.css">
+    <link rel="stylesheet" href="assets/css/aos.css">
+    <link rel="stylesheet" href="assets/css/main.css">
+</head>
+
+<body>
+
+    <!--Preloader-->
+    <div id="preloader">
+        <div class="loader"></div>
+    </div>
+    <!--Preloader-end -->
+
+    <!-- Scroll-top -->
+    <button class="scroll__top scroll-to-target" data-target="html">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+    <!-- Scroll-top-end-->
+
+    <!-- header-area -->
+    <header id="home">
+        <div id="sticky-header" class="tg-header__area transparent-header">
+            <div class="container">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="tgmenu__wrap">
+                            <nav class="tgmenu__nav">
+                                <div class="logo">
+                                    <a href="/"><img src="/assets/img/logo/logo.png" alt="Logo"></a>
+                                </div>
+                                <div class="tgmenu__navbar-wrap tgmenu__main-menu d-none d-lg-flex">
+                                    <ul class="navigation">
+                                        <li><a href="/#home" class="section-link">Home</a></li>
+                                        <li><a href="/#aboutus" class="section-link">About Us</a></li>
+                                        <li><a href="/#course" class="section-link">Course</a></li>
+                                        <li><a href="/blogs" class="section-link">Blogs</a></li>
+                                        <li><a href="/Contact" class="section-link">Contact</a></li>
+                                    </ul>
+                                </div>
+                                <div class="tgmenu__action">
+                                    <ul class="list-wrap">
+                                        <li class="header-btn">
+                                            <a href="/" class="tg-btn">Whatsapp</a>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="mobile-nav-toggler"><i class="tg-flaticon-menu-1"></i></div>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu  -->
+        <div class="tgmobile__menu">
+            <nav class="tgmobile__menu-box">
+                <div class="close-btn"><i class="tg-flaticon-close-1"></i></div>
+                <div class="nav-logo">
+                    <a href="index.html"><img src="/assets/img/logo/500X-LOGO.png" alt="Logo"></a>
+                </div>
+                <div class="tgmobile__menu-outer">
+                    <!--Here Menu Will Come Automatically Via Javascript / Same Menu as in Header-->
+                </div>
+                <div class="social-links">
+                    <ul class="list-wrap">
+                        <li><a href="#"><i class="fab fa-facebook-f"></i></a></li>
+                        <li><a href="#"><i class="fab fa-twitter"></i></a></li>
+                        <li><a href="#"><i class="fab fa-instagram"></i></a></li>
+                        <li><a href="#"><i class="fab fa-linkedin-in"></i></a></li>
+                        <li><a href="#"><i class="fab fa-youtube"></i></a></li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+        <div class="tgmobile__menu-backdrop"></div>
+        <!-- End Mobile Menu -->
+
+    </header>
+    <!-- header-area-end -->
+
+
+
+    <!-- main-area -->
+    <main class="main-area fix">
+
+        <!-- banner-area -->
+        <!-- ✅ Drop-in replacement -->
+        <section class="banner__area banner__bg" data-background="/assets/img/banner/hero_bg.svg">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-xl-7 col-lg-8 col-md-10">
+                        <div class="banner__content">
+                            <span class="sub-title wow fadeInUp" data-wow-delay=".2s" data-wow-duration="1s">Educate.
+                                Empower. Elevate.</span>
+                            <h2 class="title wow fadeInUp" data-wow-delay=".4s" data-wow-duration="1s">The
+                                <span>future</span> of leverage is here
+                            </h2>
+                            <p class="wow fadeInUp" data-wow-delay=".6s" data-wow-duration="1s">Begin your journey with
+                                500x Exchange and gain the insights and strategies that empower you to trade stocks with
+                                confidence and skill.</p>
+
+                            <!-- ✅ Larger Buttons -->
+                            <form action="#" class="banner__form wow fadeInUp" data-wow-delay=".8s"
+                                data-wow-duration="1s"
+                                style="display:flex; justify-content:center; align-items:center; gap:20px; flex-wrap:wrap; width:100%; margin:0 auto;">
+
+                                <a href="/Login" class="cta-btn cta-primary">
+                                    <span>Login</span>
+                                    <span class="arrow">&gt;</span>
+                                </a>
+
+                                <a href="/" class="cta-btn cta-ghost">
+                                    <span>Demo</span>
+                                    <span class="arrow">&gt;</span>
+                                </a>
+                            </form>
+
+                            <span class="banner__content-bottom wow fadeInUp" data-wow-delay=".8s"
+                                data-wow-duration="1s"
+                                style="display:block; text-align:center; width:100%; margin-top:14px;">
+                                Education Changes Everything
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="banner__shape">
+                <img src="assets/img/banner/hero_img01.png" alt="shape" class="alltuchtopdown">
+                <img src="assets/img/banner/bull-02.gif" alt="shape" class="alltuchtopdown">
+                <img src="assets/img/banner/hero_img01.png" alt="shape" class="alltuchtopdown">
+                <img src="assets/img/banner/hero_bg_shape.svg" alt="shape" class="banner__bg-shape">
+            </div>
+        </section>
+
+
+        <!-- banner-area-end -->
+
+        <!-- brand-area -->
+        <div class="brand__area">
+            <div class="container">
+                <div class="brand__item-wrap">
+                    <div class="swiper-container fix brand-active">
+                        <div class="swiper-wrapper">
+                            <div class="swiper-slide">
+                                <div class="brand__item">
+                                    <img src="assets/img/brand/brand_01.svg" alt="logo">
+                                </div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="brand__item">
+                                    <img src="assets/img/brand/brand_02.svg" alt="logo">
+                                </div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="brand__item">
+                                    <img src="assets/img/brand/brand_03.svg" alt="logo">
+                                </div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="brand__item">
+                                    <img src="assets/img/brand/brand_04.svg" alt="logo">
+                                </div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="brand__item">
+                                    <img src="assets/img/brand/brand_05.svg" alt="logo">
+                                </div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="brand__item">
+                                    <img src="assets/img/brand/brand_06.svg" alt="logo">
+                                </div>
+                            </div>
+                            <div class="swiper-slide">
+                                <div class="brand__item">
+                                    <img src="assets/img/brand/brand_04.svg" alt="logo">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- brand-area-end -->
+
+        <!-- features-area -->
+        <section class="about-two-col section-pt-120" id="aboutus">
+            <div class="row justify-content-center">
+                <div class="col-lg-6">
+                    <div class="section__title text-center">
+                        <span class="sub-title">About 500x</span>
+                    </div>
+                </div>
+            </div>
+            <div class="about-two-col__wrap">
+                <!-- LEFT: Image + award badge -->
+                <aside class="about-two-col__media">
+                    <div class="about-media__img">
+                        <video autoplay loop muted playsinline preload="metadata"
+                            poster="/assets/img/banner/VideoPoster.jpg">
+                            <source src="/assets/img/banner/Video.mp4" type="video/mp4" />
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                </aside>
+
+                <!-- RIGHT: Content -->
+                <main class="about-two-col__content">
+                    <header class="sec-title">
+                        <p class="sec-kicker">About Us</p>
+                        <h2 class="sec-heading">Empowering Learners for <br /> Success in Financial Education</h2>
+                        <p class="sec-sub">
+                            500x Exchange empowers learners and aspiring traders with transparent, innovative tools and
+                            insights, making financial markets easier to understand and trading education more
+                            accessible.
+                        </p>
+                    </header>
+
+                    <section class="goal">
+                        <h3 class="goal__title">The Goal</h3>
+                        <p class="goal__sub">Purpose-Driven and Goal-Oriented</p>
+
+                        <div class="feature">
+                            <div class="feature__icon">
+                                <!-- your SVG kept -->
+                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 32 32"
+                                    fill="none" aria-hidden="true">
+                                    <g clip-path="url(#clip0_2_2)">
+                                        <path
+                                            d="M11.985 18.667C10.514 18.667 9.31799 17.471 9.31799 16C9.31799 14.529 10.514 13.333 11.985 13.333C13.456 13.333 14.652 14.529 14.652 16C14.652 17.471 13.456 18.667 11.985 18.667ZM11.985 15.333C11.617 15.333 11.318 15.632 11.318 16C11.318 16.368 11.617 16.667 11.985 16.667C12.353 16.667 12.652 16.368 12.652 16C12.652 15.632 12.353 15.333 11.985 15.333Z"
+                                            fill="#ef4444" />
+                                        <path
+                                            d="M24.333 8H21C20.448 8 20 7.552 20 7V3.667C20 3.402 20.105 3.147 20.293 2.96L22.96 0.293C23.247 0.00800037 23.677 -0.0789996 24.049 0.0760004C24.422 0.231 24.666 0.596 24.666 1V3.333H26.999C27.403 3.333 27.768 3.577 27.923 3.95C28.078 4.323 27.992 4.754 27.706 5.039L25.039 7.706C24.852 7.894 24.598 7.999 24.332 7.999L24.333 8Z"
+                                            fill="#22c55e" />
+                                        <path
+                                            d="M23.333 32C18.554 32 14.666 28.112 14.666 23.333C14.666 18.554 18.554 14.666 23.333 14.666C28.112 14.666 32 18.554 32 23.333C32 28.112 28.112 32 23.333 32Z"
+                                            fill="#22c55e" />
+                                        <path
+                                            d="M12.011 28C5.36999 28 -0.0140076 22.617 -0.0140076 16C-0.0140076 9.383 5.36999 4 11.986 4C15.191 4 18.205 5.249 20.47 7.516C21.497 8.543 22.327 9.747 22.939 11.097C23.167 11.601 22.943 12.193 22.44 12.421C21.933 12.646 21.344 12.424 21.116 11.922C20.604 10.791 19.911 9.785 19.055 8.93C17.167 7.039 14.656 5.999 11.986 5.999C6.47099 5.999 1.98599 10.484 1.98599 15.999C1.98599 21.514 6.47099 25.999 11.986 25.999C12.538 25.999 12.999 26.447 12.999 26.999C12.999 27.551 12.563 28 12.011 28Z"
+                                            fill="#000" />
+                                        <path
+                                            d="M11.371 23.293C11.339 23.293 11.308 23.292 11.276 23.289C7.496 22.932 4.645 19.798 4.645 15.998C4.645 11.955 7.934 8.666 11.977 8.666C13.926 8.666 15.769 9.425 17.164 10.805C17.623 11.265 18.019 11.788 18.345 12.366C18.617 12.847 18.446 13.457 17.965 13.729C17.485 13.997 16.874 13.83 16.602 13.35C16.365 12.929 16.078 12.549 15.751 12.222C14.739 11.221 13.396 10.666 11.976 10.666C9.036 10.666 6.644 13.058 6.644 15.998C6.644 18.759 8.715 21.037 11.461 21.297C12.012 21.349 12.414 21.837 12.362 22.386C12.314 22.905 11.879 23.293 11.369 23.293H11.371Z"
+                                            fill="#000" />
+                                        <path
+                                            d="M12 17C11.744 17 11.488 16.903 11.293 16.707C10.902 16.316 10.902 15.683 11.293 15.292L19.96 6.625C20.351 6.234 20.984 6.234 21.375 6.625C21.766 7.016 21.766 7.649 21.375 8.04L12.708 16.707C12.512 16.903 12.256 17 12 17Z"
+                                            fill="#000" />
+                                        <path
+                                            d="M24.333 8H21C20.448 8 20 7.552 20 7V3.667C20 3.402 20.105 3.147 20.293 2.96L22.96 0.292999C23.245 0.00599927 23.677 -0.0760008 24.049 0.0759992C24.422 0.230999 24.666 0.595999 24.666 0.999999V3.333H26.999C27.403 3.333 27.768 3.577 27.923 3.95C28.078 4.323 27.992 4.754 27.706 5.039L25.039 7.706C24.852 7.894 24.598 7.999 24.332 7.999L24.333 8ZM22 6H23.919L24.586 5.333H23.667C23.115 5.333 22.667 4.885 22.667 4.333V3.414L22 4.081V6Z"
+                                            fill="#000" />
+                                        <path
+                                            d="M23.333 32C18.554 32 14.666 28.112 14.666 23.333C14.666 18.554 18.554 14.666 23.333 14.666C28.112 14.666 32 18.554 32 23.333C32 28.112 28.112 32 23.333 32ZM23.333 16.667C19.657 16.667 16.666 19.658 16.666 23.334C16.666 27.01 19.657 30.001 23.333 30.001C27.009 30.001 30 27.01 30 23.334C30 19.658 27.009 16.667 23.333 16.667Z"
+                                            fill="#000" />
+                                        <path
+                                            d="M22 26.667C21.769 26.667 21.537 26.587 21.349 26.426L19.016 24.426C18.597 24.066 18.548 23.435 18.908 23.015C19.268 22.595 19.897 22.547 20.319 22.907L21.923 24.282L25.602 20.318C25.978 19.913 26.61 19.891 27.015 20.266C27.42 20.642 27.443 21.275 27.068 21.681L22.735 26.348C22.536 26.56 22.268 26.667 22 26.667Z"
+                                            fill="#000" />
+                                    </g>
+                                    <defs>
+                                        <clipPath id="clip0_2_2">
+                                            <rect width="32" height="32" fill="white" />
+                                        </clipPath>
+                                    </defs>
+                                </svg>
+                            </div>
+                            <p class="feature__text">
+                                Our mission is to simplify trading education and execution. By combining cutting-edge
+                                technology with proven strategies, we help traders pursue success with clarity and
+                                discipline.
+                            </p>
+                        </div>
+                    </section>
+
+                    <div class="cta">
+                        <a class="btn" href="/">
+                            Read More <span class="arr">➜</span>
+                        </a>
+                    </div>
+                </main>
+            </div>
+        </section>
+        <!-- features-area-end -->
+
+        <!-- marquee-area -->
+        <section class="marquee__area section-pt-120">
+            <div class="slider__marquee clearfix marquee-wrap">
+                <div class="marquee_mode marquee__group">
+                    <h6 class="marquee__item">Unlock Financial growth through Education with 500X Exchange.</h6>
+                </div>
+            </div>
+        </section>
+        <!-- marquee-area-end -->
+
+        <!-- work-area -->
+        <section class="work__area section-py-120" id="course">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-6">
+                        <div class="section__title text-center mb-80">
+                            <span class="sub-title">Your Learning Journey</span>
+                            <h2 class="title">Step-by-Step <span>Trading </span> Education</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="work__item-wrap">
+                    <div class="work__img">
+                        <img src="assets/img/images/arow_img.png" alt="img" class="alltuchtopdown">
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6" data-aos="fade-right" data-aos-delay="0">
+                            <div class="work__item">
+                                <h1 class="number">01</h1>
+                                <h4 class="title">Learn <span>the Basics</span></h4>
+                                <p>Understand market fundamentals before trading.</p>
+                            </div>
+                            <div class="work__item mb-0">
+                                <h1 class="number">02</h1>
+                                <h4 class="title">Create <span>Your Account</span></h4>
+                                <p>Set up a secure trading account.</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-6" data-aos="fade-left" data-aos-delay="0">
+                            <div class="work__item work__item-right">
+                                <h1 class="number">03</h1>
+                                <h4 class="title">Plan & Execute <span>Trades</span></h4>
+                                <p>Trade with a clear strategy.</p>
+                            </div>
+                            <div class="work__item work__item-right mb-0">
+                                <h1 class="number">04</h1>
+                                <h4 class="title">Review <span>& Improve</span></h4>
+                                <p>Track progress and refine skills.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="work__shape">
+                <img src="assets/img/images/features_shape.png" alt="shape">
+            </div>
+        </section>
+        <!-- work-area-end -->
+
+        <!-- exchange-area -->
+        <section class="exchange__area section-pb-120" data-aos="fade-up" data-aos-delay="0">
+            <div class="container">
+                <div class="exchange__inner-wrap">
+                    <div class="benefits__inner">
+                        <h2 class="benefits__title">Benefits of joining our course</h2>
+                        <p class="benefits__sub">
+                            Gain practical trading knowledge, expert guidance, and step-by-step strategies. Our course
+                            empowers you with skills, confidence, and discipline to trade smarter and achieve lasting
+                            success.
+                        </p>
+
+                        <div id="benefit-stats" class="benefits__stats">
+                            <!-- 12+ -->
+                            <article class="stat" data-value="12" data-suffix="" data-super="+">
+                                <span class="stat__icon">
+                                    <i class="fa-solid fa-chart-bar" aria-hidden="true"></i>
+                                </span>
+                                <div class="stat__content">
+                                    <div class="stat__number"><span class="n">12</span><span class="suf"></span><sup
+                                            class="sup">+</sup></div>
+                                    <h4 class="stat__label">New Lessons Weekly</h4>
+                                </div>
+                            </article>
+
+                            <!-- 50M+ -->
+                            <article class="stat" data-value="50" data-suffix="M" data-super="+">
+                                <span class="stat__icon">
+                                    <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                </span>
+                                <div class="stat__content">
+                                    <div class="stat__number"><span class="n">50</span><span class="suf">M</span><sup
+                                            class="sup">+</sup></div>
+                                    <h4 class="stat__label">Views Videos</h4>
+                                </div>
+                            </article>
+
+                            <!-- 535K+ -->
+                            <article class="stat" data-value="535" data-suffix="K" data-super="+">
+                                <span class="stat__icon">
+                                    <i class="fa-solid fa-user-friends" aria-hidden="true"></i>
+                                </span>
+                                <div class="stat__content">
+                                    <div class="stat__number"><span class="n">535</span><span class="suf">K</span><sup
+                                            class="sup">+</sup></div>
+                                    <h4 class="stat__label">Total subscribers</h4>
+                                </div>
+                            </article>
+
+                            <!-- 2K+ -->
+                            <article class="stat" data-value="2" data-suffix="K" data-super="+">
+                                <span class="stat__icon">
+                                    <i class="fa-regular fa-circle-play" aria-hidden="true"></i>
+                                </span>
+                                <div class="stat__content">
+                                    <div class="stat__number"><span class="n">2</span><span class="suf">K</span><sup
+                                            class="sup">+</sup></div>
+                                    <h4 class="stat__label">Lessons video</h4>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <script>
+            (function () {
+                // Convert value + suffix to a comparable absolute number
+                function toAbsolute(val, suf) {
+                    const n = parseFloat(val || 0);
+                    const s = (suf || '').toUpperCase();
+                    if (s === 'M') return n * 1_000_000;
+                    if (s === 'K') return n * 1_000;
+                    return n;
+                }
+
+                const container = document.getElementById('benefit-stats');
+                if (!container) return;
+                const items = Array.from(container.querySelectorAll('.stat'));
+
+                // Sort by descending numeric value
+                items.sort((a, b) => {
+                    const av = toAbsolute(a.dataset.value, a.dataset.suffix);
+                    const bv = toAbsolute(b.dataset.value, b.dataset.suffix);
+                    return bv - av;
+                });
+
+                // Re-append in sorted order
+                items.forEach(el => container.appendChild(el));
+
+                // --- Counter animation ---
+                function animateValue(el, end, suffix = "", superText = "", duration = 2000) {
+                    const numSpan = el.querySelector(".n");
+                    const sufSpan = el.querySelector(".suf");
+                    const supSpan = el.querySelector(".sup");
+
+                    let start = 0;
+                    const startTime = performance.now();
+
+                    function update(now) {
+                        const progress = Math.min((now - startTime) / duration, 1);
+                        const value = Math.floor(progress * end);
+                        numSpan.textContent = value.toLocaleString();
+                        sufSpan.textContent = suffix;
+                        supSpan.textContent = superText;
+                        if (progress < 1) requestAnimationFrame(update);
+                    }
+                    requestAnimationFrame(update);
+                }
+
+                // Trigger animation when section comes into view
+                const observer = new IntersectionObserver(entries => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            items.forEach(stat => {
+                                const val = parseFloat(stat.dataset.value);
+                                const suffix = stat.dataset.suffix || "";
+                                const sup = stat.dataset.super || "";
+                                let endVal = val;
+                                animateValue(stat, endVal, suffix, sup, 2000);
+                            });
+                            observer.disconnect();
+                        }
+                    });
+                }, { threshold: 0.3 });
+
+                observer.observe(container);
+            })();
+        </script>
+
+        <!-- exchange-area-end -->
+
+        <!-- section-divider -->
+        <div class="section-divider">
+            <div class="container">
+                <span></span>
+            </div>
+        </div>
+        <!-- section-divider-end -->
+
+        <!-- roadmap-area -->
+        <section id="roadmap" class="roadmap__area section-py-120">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-6">
+                        <div class="section__title text-center mb-80" data-aos="fade-up" data-aos-delay="0">
+                            <span class="sub-title">Learning Path</span>
+                            <h2 class="title">Our <span>strategy</span> & Planning</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="roadmap__item-wrap" data-aos="fade-up" data-aos-delay="300">
+                    <div class="row gutter-y-40">
+                        <div class="col-lg-3 col-md-6">
+                            <div class="roadmap__item">
+                                <div class="roadmap__icon">
+                                    <img src="assets/img/icon/path-icon.png" alt="icon">
+                                </div>
+                                <div class="roadmap__content">
+                                    <h3 class="title">Clear Learning Path</h3>
+                                    <p>Real-world examples and case studies to strengthen your understanding.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <div class="roadmap__item">
+                                <div class="roadmap__icon">
+                                    <img src="assets/img/icon/path-icon.png" alt="icon">
+                                </div>
+                                <div class="roadmap__content">
+                                    <h3 class="title">Practical Knowledge</h3>
+                                    <p>Automated tools for executing strategies</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <div class="roadmap__item">
+                                <div class="roadmap__icon">
+                                    <img src="assets/img/icon/path-icon.png" alt="icon">
+                                </div>
+                                <div class="roadmap__content">
+                                    <h3 class="title">Skill Development</h3>
+                                    <p>Focused training to build confidence and disciplined trading habits.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <div class="roadmap__item">
+                                <div class="roadmap__icon">
+                                    <img src="assets/img/icon/path-icon.png" alt="icon">
+                                </div>
+                                <div class="roadmap__content">
+                                    <h3 class="title">Continuous Growth</h3>
+                                    <p>Ongoing updates and resources to keep your learning relevant and future-ready.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="roadmap__shape">
+                <img src="assets/img/images/features_shape.png" alt="shape">
+            </div>
+        </section>
+        <!-- roadmap-area-end -->
+
+        <!-- section-divider -->
+        <div class="section-divider">
+            <div class="container">
+                <span></span>
+            </div>
+        </div>
+        <!-- section-divider-end -->
+
+        <!-- Limited-Offer -->
+        <section id="token" class="token__area section-py-120">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-lg-6">
+                        <div class="token__content" data-aos="fade-right" data-aos-delay="0">
+                            <div class="section__title mb-40">
+                                <span class="sub-title">accessible for everyone</span>
+                                <h2 class="title">⚡LIMITED <span><br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TIME OFFER
+                                        ⚡</span></h2>
+                            </div>
+                            <p>
+                                Get 50% OFF + FREE Copy Trading!<br />Join before midnight tonight
+                                and start earning tomorrow!
+                            </p>
+                            <a href="#!" class="tg-btn tg-btn-two">🔥 Claim 50% Discount Now 🔥</a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="token__wrap" data-aos="fade-left" data-aos-delay="0">
+                            <div class="token__wrap-inner">
+                                <h4 class="title">Offer ends in:</h4>
+                                <div class="countdown__wrap">
+                                    <div class="coming-time" data-countdown="2025/10/30"></div>
+                                </div>
+                                <h3 class="token__received"><span>15,000 +</span> Member Enrolled</h3>
+                                <div class="token__progress-wrap">
+                                    <!-- ✅ New Animated Book Button -->
+                                    <a href="/" class="book-btn">
+                                        <span class="icon">🚀</span>
+                                        <span class="text">Demo Now</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="token__shape">
+                <img src="assets/img/images/features_shape.png" alt="" />
+            </div>
+        </section>
+        <!-- Limited-Offer -->
+
+        <!-- section-divider -->
+        <div class="section-divider">
+            <div class="container">
+                <span></span>
+            </div>
+        </div>
+        <!-- section-divider-end -->
+
+    </main>
+    <!-- main-area-end -->
+
+    <!-- footer-area -->
+
+    <footer class="footer__area" id="contact">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="footer__content">
+                            <div class="footer__logo">
+                                <a href="/"><img src="/assets/img/logo/logo.png" alt="logo" width="250"
+                                        height="auto"></a>
+                            </div>
+                            <span class="sub-title">Empower traders with knowledge</span>
+                            <h2 class="title">Embark on Your <span>Trading Education</span> With 500x Exchange</h2>
+                            <div class="team__social-wrap">
+                                <ul class="list-wrap">
+                                    <li>
+                                        <a href="#!">
+                                            <div class="shape">
+                                                <img src="/assets/img/icon/icons_bg.svg" alt="shape">
+                                            </div>
+                                            <img src="/assets/img/icon/android.svg" alt="icon" class="icon">
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="#!">
+                                            <div class="shape">
+                                                <img src="/assets/img/icon/icons_bg.svg" alt="shape">
+                                            </div>
+                                            <img src="/assets/img/icon/apple.svg" alt="icon" class="icon">
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="#!">
+                                            <div class="shape">
+                                                <img src="/assets/img/icon/icons_bg.svg" alt="shape">
+                                            </div>
+                                            <img src="/assets/img/icon/window.svg" alt="icon" class="icon">
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="#!">
+                                            <div class="shape">
+                                                <img src="/assets/img/icon/icons_bg.svg" alt="shape">
+                                            </div>
+                                            <img src="/assets/img/icon/macs.svg" alt="icon" class="icon">
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <form action="#" class="banner__form wow fadeInUp" data-wow-delay=".8s" data-wow-duration="1s">
+                <label for="email"><img src="/assets/img/icon/envelope.svg" alt=""></label>
+                <input type="email" id="email" placeholder="Business email">
+                <button type="submit" class="tg-btn">get early access</button>
+            </form>
+
+            <!-- Footer Bottom -->
+            <div class="footer__bottom d-flex justify-content-between align-items-center">
+                <div class="copyright-text">
+                    <p>Copyright & design by <a href="/" target="_blank">@500x Exchange</a> - 2025</p>
+                </div>
+                <div class="footer-links">
+                    <a href="/T&C" target="_blank">Terms & Conditions</a> |
+                    <a href="/Privacy-policy" target="_blank">Privacy Policy</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer__shape">
+            <img src="/assets/img/banner/hero_img02.png" alt="shape" class="alltuchtopdown">
+            <img src="/assets/img/banner/hero_img02.png" alt="shape" class="alltuchtopdown">
+        </div>
+    </footer>
+
+    <!-- footer-area-end -->
+
+    <!-- Floating Chatbot -->
+    <!-- <div id="cb-host">
+        <button class="cb-launcher" id="cb-launcher" aria-label="Open chatbot" title="Open Assistant"
+            aria-controls="cb-panel" aria-expanded="false">
+            <!--
+            <svg class="cb-icon" viewBox="0 0 24 24" fill="#0d1117" xmlns="http://www.w3.org/2000/svg">
+                
+                <circle cx="12" cy="12" r="9" stroke="#0d1117" stroke-width="1.5" fill="none" />
+                
+                <circle cx="9" cy="11" r="1.2" fill="#0d1117" />
+                <circle cx="15" cy="11" r="1.2" fill="#0d1117" />
+                
+                <rect x="9" y="15" width="6" height="1.5" rx="0.75" fill="#0d1117" />
+                
+                <line x1="12" y1="3" x2="12" y2="1" stroke="#0d1117" stroke-width="1.5" />
+                <circle cx="12" cy="1" r="0.9" fill="#0d1117" />
+            </svg>
+        </button>
+
+
+        <section class="cb-panel" id="cb-panel" aria-hidden="true">
+            <header class="cb-header">
+                <span class="cb-glow-dot" aria-hidden="true"></span>
+                <div class="cb-hgroup">
+                    <div class="cb-title">Profit Assistant</div>
+                    <div class="cb-sub">Message • Voice • Call</div>
+                </div>
+                <button class="cb-close" id="cb-close" title="Close">✕</button>
+            </header>
+
+            <div class="cb-body">
+                <nav class="cb-tabs" role="tablist">
+                    <div class="cb-tab active" data-view="message" role="tab" aria-selected="true">Message</div>
+                    <div class="cb-tab" data-view="voice" role="tab">Voice</div>
+                    <div class="cb-tab" data-view="call" role="tab">Call</div>
+                </nav>
+
+                <div class="cb-views">
+                    
+                    <div class="cb-view active" id="view-message" role="tabpanel" aria-label="Messages">
+                        <div class="cb-chat">
+                            <div class="cb-messages" id="cb-messages">
+                                <div class="cb-bubble bot">👋 Hi! I’m your assistant. Ask anything.</div>
+                            </div>
+                            <div class="cb-input">
+                                <input id="cb-input" type="text" placeholder="Type a message..." />
+                                <button class="cb-btn primary" id="cb-send">Send</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <div class="cb-view" id="view-voice" role="tabpanel" aria-label="Voice">
+                        <div class="cb-voice">
+                            <div class="mic" id="voice-mic" title="Start/Stop Listening">🎤</div>
+                            <div style="display:flex;gap:8px;">
+                                <button class="cb-btn secondary" id="voice-start">Start</button>
+                                <button class="cb-btn danger" id="voice-stop">Stop</button>
+                            </div>
+                            <div class="small" id="voice-status">Mic idle.</div>
+                            <div class="log" id="voice-log" aria-live="polite"></div>
+                        </div>
+                    </div>
+
+                    
+                    <div class="cb-view" id="view-call" role="tabpanel" aria-label="Call">
+                        <div class="cb-call">
+                            <div class="pill">AI Call (demo)</div>
+                            <h3 style="margin:8px 0 0">Connected</h3>
+                            <div class="small">It will listen & reply until you hang up.</div>
+                            <div style="display:flex;gap:10px;">
+                                <button class="cb-btn primary" id="call-start">Start Call</button>
+                                <button class="cb-btn danger" id="call-end">End Call</button>
+                            </div>
+                            <div class="log" id="call-log"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div> -->
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const $ = s => document.querySelector(s);
+            const $$ = s => Array.from(document.querySelectorAll(s));
+
+            const host = $('#cb-host');
+            const panel = $('#cb-panel');
+            const launcher = $('#cb-launcher');
+            const closeBtn = $('#cb-close');
+
+            function openPanel() {
+                if (panel.classList.contains('open')) return;
+                panel.classList.add('open');
+                panel.setAttribute('aria-hidden', 'false');
+                launcher.setAttribute('aria-expanded', 'true');
+            }
+            function closePanel() {
+                if (!panel.classList.contains('open')) return;
+                panel.classList.remove('open');
+                panel.setAttribute('aria-hidden', 'true');
+                launcher.setAttribute('aria-expanded', 'false');
+            }
+            function togglePanel() {
+                if (panel.classList.contains('open')) {
+                    closePanel();
+                } else {
+                    openPanel();
+                }
+            }
+
+            // Open/close actions (TOGGLE on launcher)
+            launcher.addEventListener('click', (e) => { e.stopPropagation(); togglePanel(); });
+            closeBtn.addEventListener('click', (e) => { e.stopPropagation(); closePanel(); });
+
+            // Safer outside-click close
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('#cb-host') && panel.classList.contains('open')) {
+                    closePanel();
+                }
+            });
+
+            // ESC to close
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.classList.contains('open')) closePanel(); });
+
+            // Tabs
+            const tabs = $$('.cb-tab');
+            const views = { message: $('#view-message'), voice: $('#view-voice'), call: $('#view-call') };
+            tabs.forEach(t => t.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                tabs.forEach(x => x.classList.remove('active')); t.classList.add('active');
+                const v = t.dataset.view;
+                Object.entries(views).forEach(([k, el]) => el.classList.toggle('active', k === v));
+            }));
+
+            /* ---- Chat demo ---- */
+            const msgs = $('#cb-messages'), input = $('#cb-input'), send = $('#cb-send');
+            const addBubble = (text, who = 'bot') => {
+                const d = document.createElement('div'); d.className = `cb-bubble ${who}`; d.textContent = text;
+                msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+            };
+            const fakeAI = (u) => {
+                const t = u.toLowerCase();
+                if (t.includes('hello') || t.includes('hi')) return "Hello! How can I help?";
+                if (t.includes('price') || t.includes('market')) return "Live price needs an API. This is a UI demo.";
+                if (t.includes('help')) return "Try Voice or Call tabs — both use your mic.";
+                return `You said: “${u}”. (Demo echo; hook your backend for real AI)`;
+            };
+            const sendMsg = () => {
+                const val = input.value.trim(); if (!val) return;
+                addBubble(val, 'user'); input.value = '';
+                setTimeout(() => addBubble(fakeAI(val), 'bot'), 250);
+            };
+            send.addEventListener('click', (e) => { e.stopPropagation(); sendMsg(); });
+            input.addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
+
+            /* ---- Voice ---- */
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const synth = window.speechSynthesis;
+            const voiceStart = $('#voice-start'), voiceStop = $('#voice-stop'), voiceMic = $('#voice-mic');
+            const voiceStatus = $('#voice-status'), voiceLog = $('#voice-log');
+            let recog = null, listening = false;
+
+            const tts = (text) => {
+                if (!synth) return;
+                const u = new SpeechSynthesisUtterance(text);
+                u.rate = 1; u.pitch = 1; u.lang = 'en-US';
+                synth.cancel(); synth.speak(u);
+            };
+            const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const voiceReply = (txt) => {
+                const reply = fakeAI(txt);
+                voiceLog.innerHTML += `<div><b>You:</b> ${esc(txt)}</div><div><b>AI:</b> ${esc(reply)}</div>`;
+                voiceLog.scrollTop = voiceLog.scrollHeight; tts(reply);
+            };
+
+            const startListening = () => {
+                if (!SpeechRecognition) { voiceStatus.textContent = 'SpeechRecognition not supported.'; return; }
+                if (listening) return;
+                recog = new SpeechRecognition(); recog.lang = 'en-US'; recog.interimResults = false; recog.continuous = true;
+                recog.onstart = () => { listening = true; voiceStatus.textContent = 'Listening…'; };
+                recog.onend = () => { listening = false; voiceStatus.textContent = 'Mic stopped.'; };
+                recog.onerror = e => { voiceStatus.textContent = 'Error: ' + e.error; };
+                recog.onresult = e => {
+                    const r = e.results[e.results.length - 1];
+                    if (r && r.isFinal) { voiceReply(r[0].transcript.trim()); }
+                };
+                try { recog.start(); } catch { }
+            };
+            const stopListening = () => { if (recog) { try { recog.stop(); } catch { } } };
+            voiceStart.addEventListener('click', (e) => { e.stopPropagation(); startListening(); });
+            voiceStop.addEventListener('click', (e) => { e.stopPropagation(); stopListening(); });
+            voiceMic.addEventListener('click', (e) => { e.stopPropagation(); listening ? stopListening() : startListening(); });
+
+            /* ---- Call (looped) ---- */
+            const callStart = $('#call-start'), callEnd = $('#call-end'), callLog = $('#call-log');
+            let onCall = false, callRecog = null;
+            const log = (w, t) => { callLog.innerHTML += `<div><b>${w}:</b> ${esc(t)}</div>`; callLog.scrollTop = callLog.scrollHeight; };
+
+            const startCall = (e) => {
+                e.stopPropagation();
+                if (onCall) return;
+                if (!SpeechRecognition) { log('System', 'SpeechRecognition not supported.'); return; }
+                onCall = true; log('System', 'Call started. Speak…');
+                callRecog = new SpeechRecognition(); callRecog.lang = 'en-US'; callRecog.interimResults = false; callRecog.continuous = true;
+                callRecog.onresult = e => {
+                    const r = e.results[e.results.length - 1];
+                    if (r && r.isFinal) {
+                        const text = r[0].transcript.trim(); log('You', text);
+                        const reply = fakeAI(text); log('AI', reply); tts(reply);
+                    }
+                };
+                callRecog.onerror = e => log('Error', e.error);
+                callRecog.onend = () => { if (onCall) { try { callRecog.start(); } catch { } } };
+                try { callRecog.start(); } catch { }
+            };
+            const endCall = (e) => {
+                e.stopPropagation();
+                onCall = false; if (callRecog) { try { callRecog.stop(); } catch { } } if (synth) synth.cancel(); log('System', 'Call ended.');
+            };
+            callStart.addEventListener('click', startCall);
+            callEnd.addEventListener('click', endCall);
+        });
+    </script>
+
+    <!-- Floating Chatbot End -->
+
+    <!-- JS here -->
+    <script src="assets/js/vendor/jquery-3.6.0.min.js"></script>
+    <script src="assets/js/bootstrap.min.js"></script>
+    <script src="assets/js/swiper-bundle.min.js"></script>
+    <script src="assets/js/jquery.marquee.min.js"></script>
+    <script src="assets/js/ajax-form.js"></script>
+    <script src="assets/js/jquery.countdown.min.js"></script>
+    <script src="assets/js/jquery.easing.js"></script>
+    <script src="assets/js/wow.min.js"></script>
+    <script src="assets/js/aos.js"></script>
+    <script src="assets/js/main.js"></script>
+</body>
+
+</html>
